@@ -196,28 +196,26 @@ describe('cache-upload', () => {
       expect(await setup(settings)).toBe(
         fetchDepth === 0 ? 'seeded' : 'shallow-seeded'
       )
-      if (fetchDepth === 0) {
-        await fs.writeFile(
-          path.join(repositoryPath, 'file.txt'),
-          'updated contents\n'
-        )
-        git(repositoryPath, 'add', 'file.txt')
-        git(
-          repositoryPath,
-          '-c',
-          'user.name=Checkout test',
-          '-c',
-          'user.email=checkout@example.test',
-          '-c',
-          'commit.gpgsign=false',
-          'commit',
-          '-qm',
-          'New tip'
-        )
-        settings.commit = git(repositoryPath, 'rev-parse', 'HEAD')
-          .toString()
-          .trim()
-      }
+      await fs.writeFile(
+        path.join(repositoryPath, 'file.txt'),
+        'updated contents\n'
+      )
+      git(repositoryPath, 'add', 'file.txt')
+      git(
+        repositoryPath,
+        '-c',
+        'user.name=Checkout test',
+        '-c',
+        'user.email=checkout@example.test',
+        '-c',
+        'commit.gpgsign=false',
+        'commit',
+        '-qm',
+        'New tip'
+      )
+      settings.commit = git(repositoryPath, 'rev-parse', 'HEAD')
+        .toString()
+        .trim()
       await contribute(settings)
       expect(requests.at(-1)).toEqual({
         url: `https://api.example.test/api/v1/git-mirrors/${fetchDepth === 0 ? 'branch' : 'shallow'}/upload-url`,
